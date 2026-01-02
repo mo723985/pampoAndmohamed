@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الاشتراكات الذكي</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="login-screen" class="overlay">
+        <div class="auth-card">
+            <h2>تسجيل الدخول</h2>
+            <input type="password" id="login-password" placeholder="أدخل كلمة المرور">
+            <button id="login-btn">دخول</button>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+        <header>
+            <div class="logo">نظام المشتركين</div>
+            <div class="user-actions">
+                <span id="current-user-role">مدير النظام</span>
+                <button id="logout-btn" class="btn-danger">خروج</button>
+            </div>
+        </header>
+
+        <nav class="main-nav">
+            <button class="nav-link active" data-tab="dashboard">الرئيسية</button>
+            <button class="nav-link" data-tab="customers">العملاء</button>
+            <button class="nav-link" data-tab="groups">المجموعات</button>
+            <button class="nav-link" data-tab="packages">الباقات</button>
+            <button class="nav-link" data-tab="payments">التحصيل الشهري</button>
+            <button class="nav-link" data-tab="defaulters">المتأخرين</button>
+            <button class="nav-link" data-tab="settings">الإعدادات</button>
+        </nav>
+
+        <main id="content-area">
+            <section id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card"><h3>إجمالي العملاء</h3><p id="stat-total-cust">0</p></div>
+                    <div class="stat-card"><h3>النشطين</h3><p id="stat-active-cust">0</p></div>
+                    <div class="stat-card"><h3>الاستثنائيين</h3><p id="stat-special-cust">0</p></div>
+                    <div class="stat-card"><h3>تحصيل الشهر</h3><p id="stat-current-revenue">0</p></div>
+                </div>
+                <div class="charts-placeholder">
+                    <div class="report-box">
+                        <h3>تقرير المجموعات</h3>
+                        <div id="group-report-list"></div>
+                    </div>
+                    <div class="report-box">
+                        <h3>تأثير الخصومات</h3>
+                        <p id="discount-impact">0 ج.م</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="customers" class="tab-content">
+                <div class="section-header">
+                    <button class="btn-primary" onclick="ui.openModal('customer-modal')">إضافة عميل جديد</button>
+                    <div class="filters">
+                        <input type="text" id="search-customer" placeholder="بحث بالاسم أو الهاتف...">
+                        <select id="filter-status">
+                            <option value="all">كل الحالات</option>
+                            <option value="active">نشط</option>
+                            <option value="inactive">موقوف</option>
+                        </select>
+                        <select id="filter-group-select">
+                            <option value="all">كل المجموعات</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="customers-table">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الهاتف</th>
+                                <th>الباقة</th>
+                                <th>المجموعة</th>
+                                <th>الحالة</th>
+                                <th>تاريخ الإضافة</th>
+                                <th>عمليات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="groups" class="tab-content">
+                <div class="section-header">
+                    <button class="btn-primary" onclick="ui.openModal('group-modal')">إضافة مجموعة</button>
+                </div>
+                <div class="table-container">
+                    <table id="groups-table">
+                        <thead>
+                            <tr>
+                                <th>اسم المجموعة</th>
+                                <th>المسؤول</th>
+                                <th>الحد الأقصى</th>
+                                <th>العدد الحالي</th>
+                                <th>عمليات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="packages" class="tab-content">
+                <div class="section-header">
+                    <button class="btn-primary" onclick="ui.openModal('package-modal')">إضافة باقة</button>
+                </div>
+                <div class="table-container">
+                    <table id="packages-table">
+                        <thead>
+                            <tr>
+                                <th>اسم الباقة</th>
+                                <th>السعر الشهري</th>
+                                <th>الوصف</th>
+                                <th>عمليات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="payments" class="tab-content">
+                <div class="section-header">
+                    <div class="payment-controls">
+                        <select id="pay-month"></select>
+                        <select id="pay-year"></select>
+                        <button class="btn-success" id="generate-payments-btn">إنشاء سجلات الشهر</button>
+                    </div>
+                    <div class="payment-stats">
+                        <span>المطلوب: <b id="pay-total-req">0</b></span>
+                        <span>المدفوع: <b id="pay-total-done">0</b></span>
+                        <span>المتبقي: <b id="pay-total-rem">0</b></span>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="payments-table">
+                        <thead>
+                            <tr>
+                                <th>العميل</th>
+                                <th>الباقة</th>
+                                <th>المبلغ الأصلي</th>
+                                <th>الخصم</th>
+                                <th>النهائي</th>
+                                <th>الحالة</th>
+                                <th>تاريخ الدفع</th>
+                                <th>ملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="defaulters" class="tab-content">
+                <div class="section-header">
+                    <h2>قائمة المتأخرين عن سداد الشهر الحالي</h2>
+                </div>
+                <div class="table-container">
+                    <table id="defaulters-table">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>الهاتف</th>
+                                <th>المبلغ</th>
+                                <th>تنبيهات</th>
+                                <th>آخر تنبيه</th>
+                                <th>إرسال</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="settings" class="tab-content">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>تغيير كلمة المرور</h3>
+                        <input type="password" id="new-password" placeholder="كلمة المرور الجديدة">
+                        <button class="btn-primary" id="save-password-btn">حفظ</button>
+                    </div>
+                    <div class="settings-card">
+                        <h3>النسخ الاحتياطي</h3>
+                        <button class="btn-success" id="export-data-btn">تصدير البيانات (JSON)</button>
+                        <hr>
+                        <input type="file" id="import-file" hidden accept=".json">
+                        <button class="btn-danger" id="import-data-trigger">استيراد بيانات</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="customer-modal-title">إضافة عميل</h3>
+            <form id="customer-form">
+                <input type="hidden" id="cust-id">
+                <div class="form-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" id="cust-name" required>
+                </div>
+                <div class="form-group">
+                    <label>الهاتف</label>
+                    <input type="text" id="cust-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>الباقة</label>
+                    <select id="cust-package" required></select>
+                </div>
+                <div class="form-group">
+                    <label>المجموعة</label>
+                    <select id="cust-group" required></select>
+                </div>
+                <div class="form-group">
+                    <label>الحالة</label>
+                    <select id="cust-status">
+                        <option value="active">نشط</option>
+                        <option value="inactive">موقوف</option>
+                    </select>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="cust-is-special">
+                    <label for="cust-is-special">عميل استثنائي</label>
+                </div>
+                <div id="special-fields" class="hidden">
+                    <div class="form-group">
+                        <label>نوع الاستثناء</label>
+                        <select id="cust-special-type">
+                            <option value="discount">خصم (ج.م)</option>
+                            <option value="customPrice">سعر ثابت</option>
+                            <option value="extra">إضافي (فوق الحد)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>القيمة</label>
+                        <input type="number" id="cust-special-value" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظة استثنائية</label>
+                        <input type="text" id="cust-special-note">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">حفظ</button>
+                    <button type="button" class="btn-secondary" onclick="ui.closeModal('customer-modal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="group-modal" class="modal">
+        <div class="modal-content">
+            <h3>إدارة المجموعة</h3>
+            <form id="group-form">
+                <input type="hidden" id="group-id">
+                <div class="form-group"><label>اسم المجموعة</label><input type="text" id="group-name" required></div>
+                <div class="form-group"><label>هاتف المسؤول</label><input type="text" id="group-admin-phone"></div>
+                <div class="form-group"><label>الحد الأقصى للعملاء</label><input type="number" id="group-limit" value="10"></div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">حفظ</button>
+                    <button type="button" class="btn-secondary" onclick="ui.closeModal('group-modal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="package-modal" class="modal">
+        <div class="modal-content">
+            <h3>إدارة الباقة</h3>
+            <form id="package-form">
+                <input type="hidden" id="pkg-id">
+                <div class="form-group"><label>اسم الباقة</label><input type="text" id="pkg-name" required></div>
+                <div class="form-group"><label>السعر الشهري</label><input type="number" id="pkg-price" required></div>
+                <div class="form-group"><label>الوصف</label><input type="text" id="pkg-desc"></div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">حفظ</button>
+                    <button type="button" class="btn-secondary" onclick="ui.closeModal('package-modal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
